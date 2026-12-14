@@ -151,8 +151,8 @@ describe DelayedJobWorkerPool do
     kill_process(master_pid, 'KILL')
 
     worker_pids.each do |worker_pid|
-      Wait.for('child terminated') do
-        process_alive?(worker_pid)
+      Wait.for("worker #{worker_pid} terminated") do
+        !process_running?(worker_pid)
       end
     end
   end
@@ -174,9 +174,15 @@ describe DelayedJobWorkerPool do
     if process_alive?(master_pid)
       kill_process(master_pid, 'TERM')
       begin
-        Process.wait(master_pid)
-      rescue StandardError
-        Errno::ECHILD
+        Wait.for("master #{master_pid} exited", max_wait_time: 30) do
+          Process.wait(master_pid, Process::WNOHANG)
+        end
+      rescue Errno::ECHILD
+        # Already reaped
+      rescue Timeout::Error
+        # Don't leave processes behind to interfere with later examples
+        (child_worker_pids + [master_pid]).each { |pid| kill_process(pid, 'KILL') }
+        raise
       end
     end
 
@@ -238,6 +244,12 @@ describe DelayedJobWorkerPool do
     true
   rescue Errno::ESRCH
     false
+  end
+
+  # Unlike process_alive?, treats zombie processes (exited but not yet reaped) as not running
+  def process_running?(pid)
+    state = `ps -o stat= -p #{Integer(pid)}`.strip
+    state.present? && !state.start_with?('Z')
   end
 
   def wait_for_process_terminated(pid)
