@@ -23,7 +23,7 @@ module DelayedJobWorkerPool
       raise GroupAlreadyExists.new("Group #{group} already exists") if @groups.key?(name)
 
       @groups[name] = {
-        options: options,
+        options:,
         pids: []
       }
     end

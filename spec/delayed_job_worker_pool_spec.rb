@@ -60,7 +60,7 @@ describe DelayedJobWorkerPool do
       {
           callback: 'after_worker_boot',
           pid: master_pid,
-          worker_pid: worker_pid,
+          worker_pid:,
           worker_name: expected_worker_name(worker_pid),
           worker_group: 'default'
       }
@@ -71,7 +71,7 @@ describe DelayedJobWorkerPool do
       {
           callback: 'on_worker_boot',
           pid: worker_pid,
-          worker_pid: worker_pid,
+          worker_pid:,
           worker_name: expected_worker_name(worker_pid),
           worker_group: 'default'
       }
@@ -248,7 +248,7 @@ describe DelayedJobWorkerPool do
 
   def queue_create_file_job(file, queue: nil)
     with_test_app_database_connection do
-      Delayed::Job.enqueue(TouchFileJob.new(file), queue: queue)
+      Delayed::Job.enqueue(TouchFileJob.new(file), queue:)
     end
   end
 
