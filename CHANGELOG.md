@@ -1,5 +1,8 @@
 # Changelog
 
+### 1.1.0 (unreleased)
+* Add support for Delayed Job 4.2
+
 ### 1.0.0
 * Require Ruby 2.7 or higher.
 
