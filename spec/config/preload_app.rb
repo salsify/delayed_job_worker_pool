@@ -13,7 +13,7 @@ worker_callback_log = ENV.fetch('WORKER_CALLBACK_LOG')
 worker_state_file = ENV.fetch('WORKER_STATE_FILE')
 
 def write_callback_log(log, callback, worker_info = nil)
-  payload = { callback: callback, pid: Process.pid }
+  payload = { callback:, pid: Process.pid }
   if worker_info
     payload.merge!(
       worker_pid: worker_info.process_id,

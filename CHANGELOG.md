@@ -1,5 +1,11 @@
 # Changelog
 
+### 2.0.0
+* Require Ruby 3.3 or higher.
+* Test against Ruby 3.3, 3.4, and 4.0.
+* Test against Rails 8.1 (drop testing of EOL Rails 6.0, 6.1, and 7.0).
+* Allow Delayed Job 4.2.
+
 ### 1.0.0
 * Require Ruby 2.7 or higher.
 

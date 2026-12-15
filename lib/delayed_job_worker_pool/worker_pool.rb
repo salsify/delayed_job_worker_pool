@@ -47,10 +47,18 @@ module DelayedJobWorkerPool
     attr_accessor :shutting_down
 
     def install_signal_handlers
+      master_pid = Process.pid
       SIGNALS.each do |signal|
         trap(signal) do
-          pending_signals << signal
-          pending_signal_write_pipe.write_nonblock('.')
+          if Process.pid == master_pid
+            pending_signals << signal
+            pending_signal_write_pipe.write_nonblock('.')
+          else
+            # A newly forked worker got the signal before uninstalling the master's handlers.
+            # Deliver it with the default behavior rather than silently queueing it.
+            trap(signal, 'DEFAULT')
+            Process.kill(signal, Process.pid)
+          end
         end
       end
     end
@@ -151,7 +159,9 @@ module DelayedJobWorkerPool
       Thread.new do
         IO.select([master_alive_read_pipe])
         log('Detected dead master. Shutting down worker.')
-        exit(1)
+        # Signal instead of calling exit: exit raises SystemExit in the main thread, which
+        # Delayed::Worker swallows if it is in the middle of reserving a job.
+        Process.kill('TERM', Process.pid)
       end
 
       load_app unless preload_app?

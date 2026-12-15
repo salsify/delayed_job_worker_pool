@@ -12,3 +12,5 @@
 gemfiles/*.gemfile.lock
 gemfiles/.bundle/*
 spec/dummy/log/
+*.sqlite3-*
+spec/dummy/tmp/
